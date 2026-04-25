@@ -1,0 +1,680 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Site Demonstrativo - Atendimento com Chatbot</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: Arial, Helvetica, sans-serif;
+    }
+
+    body {
+      background: #f4f6f8;
+      color: #111827;
+    }
+
+    header {
+      background: #ffffff;
+      border-bottom: 1px solid #d1d5db;
+      padding: 18px 32px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+
+    .logo {
+      font-size: 22px;
+      font-weight: bold;
+    }
+
+    .status {
+      font-size: 14px;
+      color: #4b5563;
+    }
+
+    main {
+      max-width: 1100px;
+      margin: 30px auto;
+      padding: 0 20px 40px;
+    }
+
+    .hero {
+      background: #ffffff;
+      border: 1px solid #d1d5db;
+      border-radius: 18px;
+      padding: 28px;
+      margin-bottom: 24px;
+      display: grid;
+      grid-template-columns: 1.3fr 0.7fr;
+      gap: 20px;
+      align-items: center;
+    }
+
+    .hero h1 {
+      font-size: 34px;
+      margin-bottom: 12px;
+    }
+
+    .hero p {
+      color: #4b5563;
+      line-height: 1.6;
+      max-width: 680px;
+    }
+
+    .hero-card {
+      border: 1px solid #111827;
+      border-radius: 14px;
+      padding: 20px;
+      text-align: center;
+      background: #fafafa;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 280px 1fr;
+      gap: 20px;
+    }
+
+    aside {
+      background: #ffffff;
+      border: 1px solid #d1d5db;
+      border-radius: 16px;
+      padding: 18px;
+      height: fit-content;
+      position: sticky;
+      top: 85px;
+    }
+
+    aside h3 {
+      margin-bottom: 14px;
+      font-size: 16px;
+    }
+
+    .steps {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .step {
+      border: 1px solid #d1d5db;
+      border-radius: 10px;
+      padding: 10px;
+      font-size: 14px;
+      background: #fff;
+    }
+
+    .step.active {
+      border-color: #111827;
+      font-weight: bold;
+      background: #f3f4f6;
+    }
+
+    .screen {
+      display: none;
+      background: #ffffff;
+      border: 1px solid #d1d5db;
+      border-radius: 18px;
+      padding: 28px;
+      min-height: 520px;
+    }
+
+    .screen.active {
+      display: block;
+    }
+
+    h2 {
+      font-size: 26px;
+      margin-bottom: 10px;
+    }
+
+    .sub {
+      color: #4b5563;
+      margin-bottom: 24px;
+      line-height: 1.5;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 14px;
+      font-weight: bold;
+      font-size: 14px;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 12px;
+      margin-top: 6px;
+      border: 1px solid #9ca3af;
+      border-radius: 10px;
+      font-size: 15px;
+      background: #fff;
+    }
+
+    textarea {
+      min-height: 100px;
+      resize: vertical;
+    }
+
+    .form-card, .info-card, .chat-card {
+      border: 1px solid #d1d5db;
+      border-radius: 14px;
+      padding: 20px;
+      background: #fafafa;
+      margin-bottom: 18px;
+    }
+
+    .row {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
+    }
+
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+
+    .option-card {
+      border: 1px solid #9ca3af;
+      border-radius: 14px;
+      padding: 18px;
+      background: #ffffff;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .option-card:hover, .option-card.selected {
+      border-color: #111827;
+      transform: translateY(-2px);
+      box-shadow: 0 8px 22px rgba(0,0,0,0.08);
+    }
+
+    .option-card h3 {
+      margin-bottom: 8px;
+      font-size: 17px;
+    }
+
+    .option-card p {
+      color: #4b5563;
+      font-size: 14px;
+      line-height: 1.4;
+    }
+
+    .actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 18px;
+    }
+
+    button {
+      border: 1px solid #111827;
+      background: #111827;
+      color: #fff;
+      padding: 12px 18px;
+      border-radius: 10px;
+      font-weight: bold;
+      cursor: pointer;
+      font-size: 14px;
+    }
+
+    button.secondary {
+      background: #fff;
+      color: #111827;
+    }
+
+    button.danger {
+      background: #fff;
+      color: #991b1b;
+      border-color: #991b1b;
+    }
+
+    button:hover {
+      opacity: 0.85;
+    }
+
+    .chat-box {
+      border: 1px solid #d1d5db;
+      border-radius: 14px;
+      padding: 18px;
+      background: #fff;
+      min-height: 300px;
+      margin-bottom: 16px;
+    }
+
+    .msg {
+      max-width: 78%;
+      padding: 12px;
+      border: 1px solid #9ca3af;
+      border-radius: 14px;
+      margin-bottom: 10px;
+      line-height: 1.4;
+      font-size: 14px;
+    }
+
+    .bot {
+      margin-right: auto;
+      background: #f9fafb;
+    }
+
+    .user {
+      margin-left: auto;
+      background: #e5e7eb;
+      text-align: right;
+    }
+
+    .summary-list {
+      list-style: none;
+      line-height: 2;
+    }
+
+    .summary-list strong {
+      display: inline-block;
+      min-width: 140px;
+    }
+
+    .success {
+      border: 2px solid #111827;
+      border-radius: 16px;
+      padding: 24px;
+      text-align: center;
+      background: #fff;
+    }
+
+    .success h2 {
+      margin-bottom: 12px;
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    @media (max-width: 850px) {
+      .hero, .grid, .row {
+        grid-template-columns: 1fr;
+      }
+
+      aside {
+        position: static;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="logo">Atendimento Digital</div>
+    <div class="status" id="status">Etapa atual: Login</div>
+  </header>
+
+
+    <section class="grid">
+      <aside>
+        
+        <div class="steps" id="steps"></div>
+      </aside>
+
+      <div>
+        <section class="screen active" id="screen-login">
+          <p class="sub">O usuário informa CPF/usuário e senha para acessar a plataforma.</p>
+          <div class="form-card">
+            <label>Usuário / CPF
+              <input id="cpf" type="text" placeholder="Digite seu CPF ou usuário" />
+            </label>
+            <label>Senha
+              <input id="senha" type="password" placeholder="Digite sua senha" />
+            </label>
+            <div class="actions">
+              <button onclick="login()">Entrar</button>
+              <button class="secondary" onclick="goTo('cadastro')">Criar conta</button>
+              <button class="secondary" onclick="alert('Demonstração: link de recuperação enviado.')">Recuperar senha</button>
+            </div>
+          </div>
+        </section>
+
+        <section class="screen" id="screen-cadastro">
+         
+          <p class="sub">Caso o usuário não tenha conta, ele pode realizar o cadastro.</p>
+          <div class="form-card">
+            <div class="row">
+              <label>Nome completo<input id="cadNome" type="text" placeholder="Nome completo" /></label>
+              <label>CPF<input id="cadCpf" type="text" placeholder="000.000.000-00" /></label>
+            </div>
+            <div class="row">
+              <label>Data de nascimento<input type="date" /></label>
+              <label>E-mail / Telefone<input type="text" placeholder="Contato" /></label>
+            </div>
+            <label>Criar senha<input type="password" placeholder="Crie uma senha" /></label>
+            <div class="actions">
+              <button onclick="cadastrar()">Cadastrar</button>
+              <button class="secondary" onclick="goTo('login')">Voltar ao login</button>
+            </div>
+          </div>
+        </section>
+
+        <section class="screen" id="screen-especialidade">
+         
+          <p class="sub">Selecione a área desejada para iniciar o atendimento.</p>
+          <div class="cards" id="specialtyCards"></div>
+          <div class="actions">
+            <button onclick="confirmSpecialty()">Confirmar especialidade</button>
+          </div>
+        </section>
+
+        <section class="screen" id="screen-chatbot">
+          
+          <p class="sub">O chatbot inicia o atendimento e confirma a especialidade selecionada.</p>
+          <div class="chat-card">
+            <div class="chat-box" id="chatIntro"></div>
+            <div class="actions">
+              <button onclick="startTriage()">Iniciar triagem</button>
+              <button class="secondary" onclick="goTo('especialidade')">Trocar especialidade</button>
+            </div>
+          </div>
+        </section>
+
+        <section class="screen" id="screen-triagem">
+     
+          <p class="sub">Responda às perguntas para que o sistema classifique o atendimento.</p>
+          <div class="form-card">
+            <label>Motivo do atendimento
+              <textarea id="motivo" placeholder="Descreva o motivo do atendimento"></textarea>
+            </label>
+            <label>Há quanto tempo sente isso?
+              <input id="tempo" type="text" placeholder="Ex: 3 dias, 2 semanas" />
+            </label>
+            <label>Principais sintomas
+              <input id="sintomas" type="text" placeholder="Ex: dor, febre, ansiedade" />
+            </label>
+            <label>Nível de urgência
+              <select id="urgencia">
+                <option value="leve">Leve</option>
+                <option value="moderada">Moderada</option>
+                <option value="grave">Grave</option>
+              </select>
+            </label>
+            <div class="actions">
+              <button onclick="analisarTriagem()">Analisar triagem</button>
+            </div>
+          </div>
+        </section>
+
+        <section class="screen" id="screen-urgente">
+          <h2>Caso urgente identificado</h2>
+          <div class="info-card">
+            <p>Com base nas respostas, a lumi orienta o paciente a procurar atendimento emergencial.</p>
+          
+          </div>
+          <div class="actions">
+            <button class="danger" onclick="goTo('fim')">Encerrar atendimento</button>
+            <button class="secondary" onclick="goTo('triagem')">Revisar respostas</button>
+          </div>
+        </section>
+
+        <section class="screen" id="screen-horarios">
+        
+          <p class="sub">O sistema consulta a agenda dos especialistas e apresenta opções.</p>
+          <div class="cards" id="timeCards"></div>
+          <div class="actions">
+            <button onclick="confirmTime()">Escolher horário</button>
+          </div>
+        </section>
+
+        <section class="screen" id="screen-confirmacao">
+     
+          <p class="sub">Confira os dados antes de marcar a consulta.</p>
+          <div class="info-card">
+            <ul class="summary-list">
+              <li><strong>Paciente:</strong> <span id="sumPaciente">Usuário demonstrativo</span></li>
+              <li><strong>Especialidade:</strong> <span id="sumEspecialidade">-</span></li>
+              <li><strong>Profissional:</strong> <span id="sumProfissional">-</span></li>
+              <li><strong>Data/Horário:</strong> <span id="sumHorario">-</span></li>
+              <li><strong>Triagem:</strong> <span id="sumTriagem">-</span></li>
+            </ul>
+          </div>
+          <div class="actions">
+            <button onclick="agendar()">Confirmar agendamento</button>
+            <button class="secondary" onclick="goTo('horarios')">Alterar horário</button>
+          </div>
+        </section>
+
+        <section class="screen" id="screen-sucesso">
+          <div class="success">
+     
+            <p>Seu atendimento foi marcado e um comprovante foi gerado.</p>
+            <p style="margin-top:12px;"><strong>Protocolo:</strong> AGD-2026-001</p>
+          </div>
+          <div class="actions">
+            <button onclick="goTo('notificacoes')">Ver notificações</button>
+          </div>
+        </section>
+
+        <section class="screen" id="screen-notificacoes">
+
+          <p class="sub">O sistema envia automaticamente os dados da consulta.</p>
+          <div class="cards">
+            <div class="option-card"><h3>E-mail</h3><p>Confirmação enviada para o endereço cadastrado.</p></div>
+            <div class="option-card"><h3>SMS</h3><p>Lembrete enviado para o telefone informado.</p></div>
+            <div class="option-card"><h3>WhatsApp</h3><p>Mensagem com detalhes e orientações importantes.</p></div>
+          </div>
+          <div class="actions">
+            <button onclick="goTo('pos')">Continuar</button>
+          </div>
+        </section>
+
+        <section class="screen" id="screen-pos">
+         
+          <p class="sub">Após marcar a consulta, o usuário pode realizar novas ações.</p>
+          <div class="cards">
+            <div class="option-card" onclick="goTo('horarios')"><h3>Reagendar</h3><p>Escolher uma nova data e horário.</p></div>
+            <div class="option-card" onclick="cancelar()"><h3>Cancelar consulta</h3><p>Cancelar o atendimento marcado.</p></div>
+            <div class="option-card" onclick="goTo('chatbot')"><h3>Falar com chatbot</h3><p>Retornar ao atendimento virtual.</p></div>
+          </div>
+          <div class="actions">
+            <button onclick="goTo('fim')">Encerrar sessão</button>
+          </div>
+        </section>
+
+        <section class="screen" id="screen-fim">
+          <div class="success">
+        
+            <p>Obrigado por utilizar a plataforma demonstrativa.</p>
+          </div>
+          <div class="actions">
+            <button onclick="reiniciar()">Iniciar novamente</button>
+          </div>
+        </section>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const screens = {
+      login: 'Login',
+      cadastro: 'Cadastro',
+      especialidade: 'Especialidade',
+      chatbot: 'Chatbot',
+      triagem: 'Triagem',
+      urgente: 'Caso urgente',
+      horarios: 'Horários',
+      confirmacao: 'Confirmação',
+      sucesso: 'Agendamento',
+      notificacoes: 'Notificações',
+      pos: 'Pós-agendamento',
+      fim: 'Fim'
+    };
+
+    const specialties = [
+      { name: 'Clínico Geral', desc: 'Avaliação inicial, sintomas gerais e encaminhamentos.', professional: 'Dr. Carlos Mendes' },
+      { name: 'Psicologia', desc: 'Acolhimento emocional, ansiedade, estresse e acompanhamento.', professional: 'Dra. Ana Silva' },
+      { name: 'Dermatologia', desc: 'Pele, alergias, manchas, acne e lesões.', professional: 'Dra. Camila Rocha' },
+      { name: 'Pediatria', desc: 'Atendimento infantil e acompanhamento de crianças.', professional: 'Dr. Renato Lima' },
+      { name: 'Cardiologia', desc: 'Avaliação cardíaca, pressão e acompanhamento cardiovascular.', professional: 'Dra. Beatriz Nunes' }
+    ];
+
+    const times = [
+      '10/05/2026 - 09:00',
+      '10/05/2026 - 10:30',
+      '10/05/2026 - 14:00',
+      '11/05/2026 - 08:30',
+      '11/05/2026 - 15:30',
+      '12/05/2026 - 11:00'
+    ];
+
+    const state = {
+      patient: 'Usuário demonstrativo',
+      specialty: '',
+      professional: '',
+      time: '',
+      triage: ''
+    };
+
+    function renderSteps(activeKey) {
+      const steps = document.getElementById('steps');
+      steps.innerHTML = '';
+      Object.entries(screens).forEach(([key, label], index) => {
+        const div = document.createElement('div');
+        div.className = 'step' + (key === activeKey ? ' active' : '');
+        div.textContent = `${index + 1}. ${label}`;
+        steps.appendChild(div);
+      });
+    }
+
+    function goTo(key) {
+      document.querySelectorAll('.screen').forEach(screen => screen.classList.remove('active'));
+      document.getElementById(`screen-${key}`).classList.add('active');
+      document.getElementById('status').textContent = `Etapa atual: ${screens[key]}`;
+      renderSteps(key);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function login() {
+      const cpf = document.getElementById('cpf').value.trim();
+      const senha = document.getElementById('senha').value.trim();
+      if (!cpf || !senha) {
+        alert('Preencha usuário/CPF e senha para continuar.');
+        return;
+      }
+      state.patient = cpf;
+      goTo('especialidade');
+    }
+
+    function cadastrar() {
+      const nome = document.getElementById('cadNome').value.trim();
+      if (nome) state.patient = nome;
+      alert('Cadastro realizado com sucesso. Você será redirecionado para o login.');
+      goTo('login');
+    }
+
+    function renderSpecialties() {
+      const container = document.getElementById('specialtyCards');
+      container.innerHTML = '';
+      specialties.forEach(item => {
+        const card = document.createElement('div');
+        card.className = 'option-card';
+        card.innerHTML = `<h3>${item.name}</h3><p>${item.desc}</p>`;
+        card.onclick = () => {
+          document.querySelectorAll('#specialtyCards .option-card').forEach(c => c.classList.remove('selected'));
+          card.classList.add('selected');
+          state.specialty = item.name;
+          state.professional = item.professional;
+        };
+        container.appendChild(card);
+      });
+    }
+
+    function confirmSpecialty() {
+      if (!state.specialty) {
+        alert('Selecione uma especialidade para continuar.');
+        return;
+      }
+      const chat = document.getElementById('chatIntro');
+      chat.innerHTML = `Olá! Eu sou a Lumi sua assistente virtual.
+        <div class="msg bot"></div>
+        <div class="msg bot">Você escolheu: <strong>${state.specialty}</strong>.</div>
+        <div class="msg bot">Vou iniciar a triagem para entender melhor sua necessidade.</div>
+      `;
+      goTo('chatbot');
+    }
+
+    function startTriage() {
+      goTo('triagem');
+    }
+
+    function analisarTriagem() {
+      const urgencia = document.getElementById('urgencia').value;
+      const motivo = document.getElementById('motivo').value.trim() || 'Não informado';
+      state.triage = `${urgencia.toUpperCase()} - ${motivo}`;
+
+      if (urgencia === 'grave') {
+        goTo('urgente');
+        return;
+      }
+      renderTimes();
+      goTo('horarios');
+    }
+
+    function renderTimes() {
+      const container = document.getElementById('timeCards');
+      container.innerHTML = '';
+      times.forEach(time => {
+        const card = document.createElement('div');
+        card.className = 'option-card';
+        card.innerHTML = `<h3>${time}</h3><p>Especialista disponível: ${state.professional}</p>`;
+        card.onclick = () => {
+          document.querySelectorAll('#timeCards .option-card').forEach(c => c.classList.remove('selected'));
+          card.classList.add('selected');
+          state.time = time;
+        };
+        container.appendChild(card);
+      });
+    }
+
+    function confirmTime() {
+      if (!state.time) {
+        alert('Escolha um horário para continuar.');
+        return;
+      }
+      document.getElementById('sumPaciente').textContent = state.patient;
+      document.getElementById('sumEspecialidade').textContent = state.specialty;
+      document.getElementById('sumProfissional').textContent = state.professional;
+      document.getElementById('sumHorario').textContent = state.time;
+      document.getElementById('sumTriagem').textContent = state.triage;
+      goTo('confirmacao');
+    }
+
+    function agendar() {
+      goTo('sucesso');
+    }
+
+    function cancelar() {
+      alert('Consulta cancelada nesta demonstração.');
+      goTo('fim');
+    }
+
+    function reiniciar() {
+      state.patient = 'Usuário demonstrativo';
+      state.specialty = '';
+      state.professional = '';
+      state.time = '';
+      state.triage = '';
+      document.querySelectorAll('input, textarea').forEach(el => el.value = '');
+      document.getElementById('urgencia').value = 'leve';
+      renderSpecialties();
+      goTo('login');
+    }
+
+    renderSteps('login');
+    renderSpecialties();
+  </script>
+</body>
+</html>
